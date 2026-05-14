@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}Owner Dashboard — SalonSphere{% endblock %}
+{% block extra_css %}
+<style>
+.stat-w{background:#fff;border-radius:14px;padding:1.3rem;box-shadow:0 4px 20px rgba(0,0,0,.06);display:flex;align-items:center;gap:1rem;}
+.stat-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;}
+.salon-mgmt-card{background:#fff;border-radius:16px;padding:1.5rem;box-shadow:0 4px 20px rgba(0,0,0,.06);}
+.appt-table tr:hover{background:#f8f9fa;}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-hero">
+  <div class="container d-flex justify-content-between align-items-center">
+    <div>
+      <h1><i class="bi bi-shop me-2"></i>Owner Dashboard</h1>
+      <p class="text-white-50">Manage your salons, barbers, and bookings</p>
+    </div>
+    <a href="{% url 'register_salon' %}" class="btn btn-gold rounded-pill px-4">
+      <i class="bi bi-plus-circle me-2"></i>Add Salon
+    </a>
+  </div>
+</div>
+<div class="container pb-5">
+
+  <!-- STATS -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="stat-w"><div class="stat-icon" style="background:rgba(201,169,110,.12);">🏪</div><div><div style="font-size:1.7rem;font-weight:700;color:var(--primary);">{{ total_salons }}</div><div class="text-muted small">My Salons</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-w"><div class="stat-icon" style="background:rgba(13,110,253,.1);">✂️</div><div><div style="font-size:1.7rem;font-weight:700;color:#0d6efd;">{{ total_barbers }}</div><div class="text-muted small">Barbers</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-w"><div class="stat-icon" style="background:rgba(255,193,7,.15);">⏳</div><div><div style="font-size:1.7rem;font-weight:700;color:#ffc107;">{{ pending_count }}</div><div class="text-muted small">Pending</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-w"><div class="stat-icon" style="background:rgba(25,135,84,.1);">✅</div><div><div style="font-size:1.7rem;font-weight:700;color:#198754;">{{ approved_count }}</div><div class="text-muted small">Approved</div></div></div></div>
+  </div>
+
+  <!-- MY SALONS -->
+  <h5 class="fw-bold mb-3"><i class="bi bi-shop me-2" style="color:var(--accent);"></i>My Salons</h5>
+  {% if salons %}
+  <div class="row g-3 mb-5">
+    {% for salon in salons %}
+    <div class="col-md-6 col-lg-4">
+      <div class="salon-mgmt-card">
+        <div class="d-flex gap-3 align-items-center mb-3">
+          {% if salon.salon_image %}
+          <img src="{{ salon.salon_image.url }}" style="width:60px;height:60px;border-radius:12px;object-fit:cover;" alt="">
+          {% else %}
+          <div style="width:60px;height:60px;border-radius:12px;background:linear-gradient(135deg,var(--primary),#2d2d5e);display:flex;align-items:center;justify-content:center;font-size:1.5rem;">💈</div>
+          {% endif %}
+          <div>
+            <div class="fw-bold">{{ salon.salon_name }}</div>
+            <div class="text-muted small"><i class="bi bi-geo-alt me-1"></i>{{ salon.city }}</div>
+            <div class="stars small">⭐ {{ salon.rating }}</div>
+          </div>
+        </div>
+        <div class="row g-2 mb-3 text-center">
+          <div class="col-4"><div class="bg-light rounded p-1"><div class="fw-bold small">{{ salon.barbers.count }}</div><div style="font-size:.7rem;" class="text-muted">Barbers</div></div></div>
+          <div class="col-4"><div class="bg-light rounded p-1"><div class="fw-bold small">{{ salon.services.count }}</div><div style="font-size:.7rem;" class="text-muted">Services</div></div></div>
+          <div class="col-4"><div class="bg-light rounded p-1"><div class="fw-bold small">{{ salon.appointments.count }}</div><div style="font-size:.7rem;" class="text-muted">Bookings</div></div></div>
+        </div>
+        <div class="d-flex flex-wrap gap-1">
+          <a href="{% url 'salon_detail' salon.pk %}" class="btn btn-outline-secondary btn-sm rounded-pill flex-fill" style="font-size:.75rem;">View</a>
+          <a href="{% url 'edit_salon' salon.pk %}" class="btn btn-outline-gold btn-sm rounded-pill flex-fill" style="font-size:.75rem;">Edit</a>
+          <a href="{% url 'manage_barbers' salon.pk %}" class="btn btn-gold btn-sm rounded-pill flex-fill" style="font-size:.75rem;">Barbers</a>
+          <a href="{% url 'manage_services' salon.pk %}" class="btn btn-outline-secondary btn-sm rounded-pill flex-fill" style="font-size:.75rem;">Services</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card text-center py-4 mb-4">
+    <div style="font-size:3rem;">🏪</div>
+    <h6 class="mt-2">No salons yet</h6>
+    <a href="{% url 'register_salon' %}" class="btn btn-gold btn-sm rounded-pill px-4 mt-2">Register Your First Salon</a>
+  </div>
+  {% endif %}
+
+  <!-- APPOINTMENTS -->
+  <h5 class="fw-bold mb-3"><i class="bi bi-calendar me-2" style="color:var(--accent);"></i>Recent Bookings</h5>
+  {% if appointments %}
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0" style="font-size:.85rem;">
+        <thead style="background:#f8f9fa;">
+          <tr>
+            <th class="fw-semibold">Customer</th>
+            <th class="fw-semibold">Salon</th>
+            <th class="fw-semibold">Barber</th>
+            <th class="fw-semibold">Date & Time</th>
+            <th class="fw-semibold">Service</th>
+            <th class="fw-semibold">Status</th>
+            <th class="fw-semibold">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for appt in appointments %}
+          <tr>
+            <td>{{ appt.user.get_full_name|default:appt.user.username }}</td>
+            <td>{{ appt.salon.salon_name }}</td>
+            <td>{{ appt.barber.name }}</td>
+            <td>{{ appt.date|date:"d M" }} · {{ appt.get_time_display }}</td>
+            <td>{{ appt.service.name|default:"—" }}</td>
+            <td><span class="status-badge status-{{ appt.status }}">{{ appt.status|capfirst }}</span></td>
+            <td>
+              <div class="d-flex gap-1">
+                {% if appt.status == 'pending' %}
+                <form method="POST" action="{% url 'update_appt_status' appt.pk %}">{% csrf_token %}<input type="hidden" name="status" value="approved"><button class="btn btn-success btn-sm rounded-pill py-0 px-2">✅</button></form>
+                <form method="POST" action="{% url 'update_appt_status' appt.pk %}">{% csrf_token %}<input type="hidden" name="status" value="cancelled"><button class="btn btn-danger btn-sm rounded-pill py-0 px-2">✕</button></form>
+                {% elif appt.status == 'approved' %}
+                <form method="POST" action="{% url 'update_appt_status' appt.pk %}">{% csrf_token %}<input type="hidden" name="status" value="completed"><button class="btn btn-primary btn-sm rounded-pill py-0 px-2">Done</button></form>
+                {% else %}
+                <span class="text-muted small">—</span>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="card text-center py-4"><p class="text-muted mb-0">No bookings yet.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

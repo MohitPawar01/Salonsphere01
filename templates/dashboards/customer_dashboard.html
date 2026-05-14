@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard — SalonSphere{% endblock %}
+{% block extra_css %}
+<style>
+.stat-w{background:#fff;border-radius:14px;padding:1.3rem;box-shadow:0 4px 20px rgba(0,0,0,.06);display:flex;align-items:center;gap:1rem;}
+.stat-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;}
+.appt-row{background:#fff;border-radius:12px;padding:1rem 1.2rem;box-shadow:0 2px 12px rgba(0,0,0,.05);display:flex;align-items:center;gap:1rem;border-left:4px solid transparent;transition:all .2s;margin-bottom:.7rem;}
+.appt-row:hover{transform:translateX(4px);}
+.appt-row.pending{border-left-color:#ffc107;}
+.appt-row.approved{border-left-color:#198754;}
+.appt-row.completed{border-left-color:#0d6efd;}
+.appt-row.cancelled{border-left-color:#dc3545;}
+.date-block{background:var(--primary);color:#fff;border-radius:10px;padding:.4rem .7rem;text-align:center;min-width:48px;}
+.date-block .day{font-size:1.3rem;font-weight:700;line-height:1;font-family:'Playfair Display',serif;}
+.date-block .mon{font-size:.6rem;text-transform:uppercase;letter-spacing:1px;color:var(--accent);}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-hero">
+  <div class="container">
+    <h1><i class="bi bi-speedometer2 me-2"></i>My Dashboard</h1>
+    <p class="text-white-50">Welcome, {{ user.first_name|default:user.username }}!</p>
+  </div>
+</div>
+<div class="container pb-5">
+  <!-- STATS -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="stat-w"><div class="stat-icon" style="background:rgba(201,169,110,.12);">📅</div><div><div style="font-size:1.7rem;font-weight:700;color:var(--primary);">{{ total }}</div><div class="text-muted small">Total Bookings</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-w"><div class="stat-icon" style="background:rgba(25,135,84,.1);">✅</div><div><div style="font-size:1.7rem;font-weight:700;color:#198754;">{{ approved }}</div><div class="text-muted small">Approved</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-w"><div class="stat-icon" style="background:rgba(13,110,253,.1);">🏁</div><div><div style="font-size:1.7rem;font-weight:700;color:#0d6efd;">{{ completed }}</div><div class="text-muted small">Completed</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-w"><div class="stat-icon" style="background:rgba(201,169,110,.12);">⏳</div><div><div style="font-size:1.7rem;font-weight:700;color:var(--accent);">{{ upcoming.count }}</div><div class="text-muted small">Upcoming</div></div></div></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <!-- UPCOMING -->
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-clock me-2" style="color:var(--accent);"></i>Upcoming Appointments</h5>
+        <a href="{% url 'salon_list' %}" class="btn btn-gold btn-sm rounded-pill px-3">
+          <i class="bi bi-plus me-1"></i>Book New
+        </a>
+      </div>
+      {% if upcoming %}
+        {% for appt in upcoming %}
+        <div class="appt-row {{ appt.status }}">
+          <div class="date-block">
+            <div class="day">{{ appt.date|date:"d" }}</div>
+            <div class="mon">{{ appt.date|date:"M" }}</div>
+          </div>
+          <div class="flex-grow-1">
+            <div class="fw-semibold">{{ appt.salon.salon_name }}</div>
+            <div class="text-muted small">
+              <i class="bi bi-scissors me-1"></i>{{ appt.barber.name }}
+              &middot; <i class="bi bi-clock me-1"></i>{{ appt.get_time_display }}
+              {% if appt.service %}&middot; {{ appt.service.name }}{% endif %}
+            </div>
+            <div class="text-muted small"><i class="bi bi-geo-alt me-1"></i>{{ appt.salon.city }}</div>
+          </div>
+          <div class="d-flex flex-column align-items-end gap-1">
+            <span class="status-badge status-{{ appt.status }}">{{ appt.status|capfirst }}</span>
+            {% if appt.status in 'pending,approved' %}
+            <form method="POST" action="{% url 'cancel_appointment' appt.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-outline-danger btn-sm rounded-pill py-0 px-2" style="font-size:.75rem;"
+                onclick="return confirm('Cancel this appointment?')">Cancel</button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="card text-center py-4">
+          <div style="font-size:3rem;">📭</div>
+          <h6 class="mt-2">No upcoming appointments</h6>
+          <a href="{% url 'salon_list' %}" class="btn btn-gold btn-sm rounded-pill px-4 mt-2">Find a Salon</a>
+        </div>
+      {% endif %}
+
+      <!-- PAST -->
+      {% if past %}
+      <h5 class="fw-bold mt-4 mb-3"><i class="bi bi-archive me-2" style="color:var(--accent);"></i>Past Appointments</h5>
+      {% for appt in past %}
+      <div class="appt-row {{ appt.status }}">
+        <div class="date-block" style="background:#6c757d;">
+          <div class="day">{{ appt.date|date:"d" }}</div>
+          <div class="mon">{{ appt.date|date:"M" }}</div>
+        </div>
+        <div class="flex-grow-1">
+          <div class="fw-semibold small">{{ appt.salon.salon_name }}</div>
+          <div class="text-muted" style="font-size:.75rem;">{{ appt.barber.name }} · {{ appt.service.name|default:"Haircut" }}</div>
+        </div>
+        <span class="status-badge status-{{ appt.status }}">{{ appt.status|capfirst }}</span>
+      </div>
+      {% endfor %}
+      {% endif %}
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="col-lg-4">
+      <div class="card p-3 mb-3">
+        <h6 class="fw-bold mb-3">Quick Actions</h6>
+        <div class="d-flex flex-column gap-2">
+          <a href="{% url 'salon_list' %}" class="btn btn-gold rounded-pill py-2"><i class="bi bi-shop me-2"></i>Find Salons</a>
+          <a href="{% url 'hairstyles' %}" class="btn btn-outline-secondary rounded-pill py-2"><i class="bi bi-magic me-2"></i>Hairstyle Ideas</a>
+        </div>
+      </div>
+      <div class="card p-3">
+        <h6 class="fw-bold mb-2">Account Info</h6>
+        <p class="text-muted small mb-1"><i class="bi bi-person me-2"></i>{{ user.get_full_name|default:user.username }}</p>
+        <p class="text-muted small mb-1"><i class="bi bi-envelope me-2"></i>{{ user.email|default:"—" }}</p>
+        <p class="text-muted small"><i class="bi bi-shield-check me-2" style="color:var(--accent);"></i>Customer Account</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

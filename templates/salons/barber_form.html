@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}{{ action }} Barber — SalonSphere{% endblock %}
+{% block extra_css %}
+<style>.form-card{background:#fff;border-radius:20px;padding:2.5rem;box-shadow:0 8px 40px rgba(0,0,0,.08);max-width:600px;margin:0 auto;}</style>
+{% endblock %}
+{% block content %}
+<div class="page-hero"><div class="container"><h1>{{ action }} Barber</h1><p class="text-white-50">{{ salon.salon_name }}</p></div></div>
+<div class="container pb-5">
+<div class="form-card">
+  <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="row g-3">
+      <div class="col-md-8">
+        <label class="form-label fw-semibold text-muted small">Name *</label>
+        {{ form.name }}
+        {% if form.name.errors %}<div class="text-danger small">{{ form.name.errors.as_text }}</div>{% endif %}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label fw-semibold text-muted small">Experience (yrs)</label>
+        {{ form.experience }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold text-muted small">Specialization</label>
+        {{ form.specialization }}
+      </div>
+      <div class="col-md-3">
+        <label class="form-label fw-semibold text-muted small">Rating</label>
+        {{ form.rating }}
+      </div>
+      <div class="col-md-3 d-flex align-items-end">
+        <div class="form-check mb-2">{{ form.availability_status }} <label class="form-check-label small">Available</label></div>
+      </div>
+      <div class="col-12">
+        <label class="form-label fw-semibold text-muted small">Bio</label>
+        {{ form.bio }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold text-muted small">Instagram</label>
+        {{ form.instagram }}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold text-muted small">Photo</label>
+        {% if barber.photo %}<div class="mb-1"><img src="{{ barber.photo.url }}" style="height:60px;border-radius:50%;object-fit:cover;" alt=""></div>{% endif %}
+        {{ form.photo }}
+      </div>
+    </div>
+    <div class="d-flex gap-3 mt-4">
+      <a href="{% url 'manage_barbers' salon.pk %}" class="btn btn-outline-secondary flex-fill rounded-pill py-3">Cancel</a>
+      <button type="submit" class="btn btn-gold flex-fill rounded-pill py-3 fw-bold">
+        <i class="bi bi-check-circle me-2"></i>{{ action }} Barber
+      </button>
+    </div>
+  </form>
+</div>
+</div>
+{% endblock %}

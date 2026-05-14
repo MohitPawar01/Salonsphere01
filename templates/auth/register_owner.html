@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Register as Salon Owner — SalonSphere{% endblock %}
+{% block extra_css %}
+<style>
+.auth-wrap{min-height:calc(100vh - 80px);display:flex;align-items:center;background:linear-gradient(135deg,#f5f0e8,#fafafa);padding:3rem 0;}
+.auth-card{background:#fff;border-radius:24px;padding:3rem;box-shadow:0 20px 60px rgba(0,0,0,.1);max-width:540px;width:100%;margin:0 auto;}
+.auth-icon{width:72px;height:72px;background:linear-gradient(135deg,#0f3460,var(--primary));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 1.5rem;}
+.perk-item{display:flex;align-items:center;gap:.6rem;padding:.5rem 0;font-size:.88rem;color:#555;}
+</style>
+{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+<div class="container">
+<div class="row g-5 justify-content-center align-items-center">
+  <div class="col-md-5 d-none d-md-block">
+    <h2 class="brand-font mb-3">Grow Your<br><span style="color:var(--accent);">Salon Business</span></h2>
+    <p class="text-muted mb-4">Join thousands of salon owners on SalonSphere and reach customers who are looking for exactly what you offer.</p>
+    <div class="perk-item"><i class="bi bi-check-circle-fill" style="color:var(--accent);"></i>Free salon listing</div>
+    <div class="perk-item"><i class="bi bi-check-circle-fill" style="color:var(--accent);"></i>Manage barbers and bookings</div>
+    <div class="perk-item"><i class="bi bi-check-circle-fill" style="color:var(--accent);"></i>Reduce walk-in chaos</div>
+    <div class="perk-item"><i class="bi bi-check-circle-fill" style="color:var(--accent);"></i>Owner dashboard & analytics</div>
+  </div>
+  <div class="col-md-7">
+  <div class="auth-card">
+    <div class="auth-icon">🏪</div>
+    <h3 class="brand-font text-center mb-1">Salon Owner Account</h3>
+    <p class="text-muted text-center mb-4">Create your owner account to list your salon</p>
+    <form method="POST">
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-6">
+          <label class="form-label fw-semibold text-muted small">First Name</label>
+          {{ form.first_name }}
+          {% if form.first_name.errors %}<div class="text-danger small">{{ form.first_name.errors.as_text }}</div>{% endif %}
+        </div>
+        <div class="col-6">
+          <label class="form-label fw-semibold text-muted small">Last Name</label>
+          {{ form.last_name }}
+          {% if form.last_name.errors %}<div class="text-danger small">{{ form.last_name.errors.as_text }}</div>{% endif %}
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold text-muted small">Username</label>
+          {{ form.username }}
+          {% if form.username.errors %}<div class="text-danger small">{{ form.username.errors.as_text }}</div>{% endif %}
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold text-muted small">Email</label>
+          {{ form.email }}
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold text-muted small">Phone</label>
+          {{ form.phone }}
+        </div>
+        <div class="col-6">
+          <label class="form-label fw-semibold text-muted small">Password</label>
+          {{ form.password1 }}
+          {% if form.password1.errors %}<div class="text-danger small">{{ form.password1.errors.as_text }}</div>{% endif %}
+        </div>
+        <div class="col-6">
+          <label class="form-label fw-semibold text-muted small">Confirm Password</label>
+          {{ form.password2 }}
+        </div>
+      </div>
+      {% if form.non_field_errors %}<div class="alert alert-danger mt-3 small py-2">{{ form.non_field_errors }}</div>{% endif %}
+      <button type="submit" class="btn btn-gold w-100 py-3 rounded-pill fw-bold mt-4">
+        <i class="bi bi-shop me-2"></i>Create Owner Account
+      </button>
+    </form>
+    <div class="text-center mt-3">
+      <p class="text-muted small">Already have an account? <a href="{% url 'login' %}" style="color:var(--accent);font-weight:600;">Sign in →</a></p>
+    </div>
+  </div>
+  </div>
+</div>
+</div>
+</div>
+{% endblock %}

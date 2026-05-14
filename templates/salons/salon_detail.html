@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+{% block title %}{{ salon.salon_name }} — SalonSphere{% endblock %}
+{% block extra_css %}
+<style>
+.hero-salon{background:linear-gradient(135deg,var(--primary),#16213e);padding:3rem 0;}
+.info-pill{display:inline-flex;align-items:center;gap:.5rem;background:#f8f9fa;border-radius:12px;padding:.5rem 1rem;font-size:.85rem;}
+.barber-card{background:#fff;border-radius:16px;padding:1.5rem;box-shadow:0 4px 20px rgba(0,0,0,.06);text-align:center;transition:all .3s;}
+.barber-card:hover{transform:translateY(-4px);}
+.svc-row{background:#f8f9fa;border-radius:10px;padding:.7rem 1rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem;}
+.review-card{background:#fff;border-radius:14px;padding:1.2rem;box-shadow:0 2px 12px rgba(0,0,0,.05);margin-bottom:1rem;position:relative;}
+.review-card::before{content:'"';font-size:3rem;color:var(--accent);opacity:.2;position:absolute;top:0;left:.8rem;font-family:'Playfair Display',serif;line-height:1;}
+.rating-bar-bg{background:#e9ecef;border-radius:10px;height:8px;flex:1;}
+.rating-bar-fill{background:var(--accent);border-radius:10px;height:8px;}
+</style>
+{% endblock %}
+{% block content %}
+
+<!-- SALON HERO -->
+<div class="hero-salon">
+  <div class="container">
+    <a href="{% url 'salon_list' %}" class="btn btn-outline-light btn-sm rounded-pill mb-3">
+      <i class="bi bi-arrow-left me-1"></i>All Salons
+    </a>
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <h1 class="brand-font" style="color:var(--accent);">{{ salon.salon_name }}</h1>
+        <div class="d-flex flex-wrap gap-3 mt-3">
+          <span class="info-pill"><i class="bi bi-geo-alt" style="color:var(--accent);"></i>{{ salon.city }}</span>
+          <span class="info-pill"><i class="bi bi-star-fill text-warning"></i>{{ salon.rating }} ({{ salon.total_reviews }} reviews)</span>
+          <span class="info-pill"><i class="bi bi-telephone" style="color:var(--accent);"></i>{{ salon.contact_number }}</span>
+          <span class="info-pill"><i class="bi bi-people" style="color:var(--accent);"></i>{{ salon.barbers.count }} Barbers</span>
+        </div>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        {% if user.is_authenticated %}
+        <a href="{% url 'book_appointment' salon.pk %}" class="btn btn-gold btn-lg rounded-pill px-4">
+          <i class="bi bi-calendar-check me-2"></i>Book Appointment
+        </a>
+        {% else %}
+        <a href="{% url 'login' %}?next={% url 'book_appointment' salon.pk %}" class="btn btn-gold btn-lg rounded-pill px-4">
+          <i class="bi bi-box-arrow-in-right me-2"></i>Login to Book
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container py-4">
+  <div class="row g-4">
+
+    <!-- LEFT: Info -->
+    <div class="col-lg-8">
+
+      <!-- Image + About -->
+      <div class="card mb-4">
+        {% if salon.salon_image %}
+        <img src="{{ salon.salon_image.url }}" class="w-100 rounded-top" style="max-height:350px;object-fit:cover;" alt="{{ salon.salon_name }}">
+        {% endif %}
+        <div class="card-body p-4">
+          <h5 class="fw-bold mb-3"><i class="bi bi-info-circle me-2" style="color:var(--accent);"></i>About</h5>
+          <p class="text-muted">{{ salon.description|default:"No description provided." }}</p>
+          <p class="text-muted small mb-0"><i class="bi bi-geo-alt me-2" style="color:var(--accent);"></i>{{ salon.address }}</p>
+        </div>
+      </div>
+
+      <!-- BARBERS -->
+      {% if barbers %}
+      <div class="mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-scissors me-2" style="color:var(--accent);"></i>Our Barbers</h5>
+        <div class="row g-3">
+          {% for barber in barbers %}
+          <div class="col-sm-6 col-md-4">
+            <div class="barber-card">
+              {% if barber.photo %}
+              <img src="{{ barber.photo.url }}" class="barber-img mb-2" alt="{{ barber.name }}">
+              {% else %}
+              <div class="barber-placeholder mx-auto mb-2">✂️</div>
+              {% endif %}
+              <h6 class="fw-bold mb-1">{{ barber.name }}</h6>
+              <p class="text-muted small mb-1">{{ barber.get_specialization_display }}</p>
+              <div class="stars small mb-2">
+                {% for i in barber.get_star_range %}★{% endfor %}{% for i in barber.get_empty_star_range %}☆{% endfor %}
+                <span class="text-muted ms-1">({{ barber.rating }})</span>
+              </div>
+              <span class="badge bg-light text-dark small">{{ barber.experience }}yrs exp.</span>
+              {% if user.is_authenticated %}
+              <div class="mt-2">
+                <a href="{% url 'book_appointment' salon.pk %}?barber={{ barber.pk }}"
+                   class="btn btn-gold btn-sm rounded-pill w-100" style="font-size:.78rem;">Book with {{ barber.name.split.0 }}</a>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- SERVICES -->
+      {% if services %}
+      <div class="mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-list-check me-2" style="color:var(--accent);"></i>Services & Pricing</h5>
+        {% for svc in services %}
+        <div class="svc-row">
+          <div class="d-flex align-items-center gap-3">
+            <span style="font-size:1.3rem;">{{ svc.icon }}</span>
+            <div>
+              <div class="fw-semibold small">{{ svc.name }}</div>
+              <div class="text-muted" style="font-size:.75rem;">{{ svc.duration_minutes }} min · {{ svc.get_category_display }}</div>
+            </div>
+          </div>
+          <span class="fw-bold" style="color:var(--accent);">${{ svc.price }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- REVIEWS -->
+      <div>
+        <h5 class="fw-bold mb-3"><i class="bi bi-chat-heart me-2" style="color:var(--accent);"></i>Customer Reviews</h5>
+
+        {% if reviews %}
+        {% for r in reviews %}
+        <div class="review-card">
+          <div class="stars small mb-1">{% for i in r.get_star_range %}★{% endfor %}{% for i in r.get_empty_star_range %}☆{% endfor %}</div>
+          <p class="text-muted small mb-2">{{ r.comment|default:"No comment left." }}</p>
+          <div class="d-flex align-items-center gap-2">
+            <div style="width:30px;height:30px;background:var(--primary);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--accent);font-weight:700;font-size:.75rem;">
+              {{ r.user.first_name.0|upper|default:r.user.username.0|upper }}
+            </div>
+            <div>
+              <div class="fw-semibold" style="font-size:.82rem;">{{ r.user.get_full_name|default:r.user.username }}</div>
+              <div class="text-muted" style="font-size:.72rem;">{{ r.created_at|date:"d M Y" }}</div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p class="text-muted small">No reviews yet. Be the first!</p>
+        {% endif %}
+
+        <!-- REVIEW FORM -->
+        {% if review_form %}
+        <div class="card mt-3 p-3">
+          <h6 class="fw-bold mb-3">Leave a Review</h6>
+          <form method="POST">
+            {% csrf_token %}
+            {{ review_form.rating }}
+            <div class="star-selector mb-3" style="font-size:2rem;cursor:pointer;">
+              {% for i in "12345" %}
+              <span data-val="{{ i }}" class="star-opt" style="color:#ddd;transition:color .1s;">★</span>
+              {% endfor %}
+            </div>
+            <div class="mb-3">{{ review_form.comment }}</div>
+            {% if review_form.comment.errors %}<div class="text-danger small">{{ review_form.comment.errors.as_text }}</div>{% endif %}
+            <button type="submit" class="btn btn-gold rounded-pill px-4">Submit Review</button>
+          </form>
+        </div>
+        {% elif user_reviewed %}
+        <div class="alert alert-success border-0 rounded-3 small mt-2">✅ You've already reviewed this salon.</div>
+        {% elif not user.is_authenticated %}
+        <a href="{% url 'login' %}" class="btn btn-outline-gold btn-sm rounded-pill mt-2">Login to Review</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR -->
+    <div class="col-lg-4">
+      <!-- Rating summary -->
+      <div class="card p-3 mb-4">
+        <h6 class="fw-bold mb-3">Rating Breakdown</h6>
+        <div class="text-center mb-3">
+          <div style="font-size:3rem;font-weight:700;color:var(--accent);font-family:'Playfair Display',serif;">{{ salon.rating }}</div>
+          <div class="stars">{% for i in salon.get_star_range %}★{% endfor %}{% for i in salon.get_empty_star_range %}☆{% endfor %}</div>
+          <div class="text-muted small">{{ salon.total_reviews }} review{{ salon.total_reviews|pluralize }}</div>
+        </div>
+        {% for score in "54321" %}
+        {% with cnt=dist|default_if_none:0 %}
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="small text-muted" style="width:12px;">{{ score }}</span>
+          <div class="rating-bar-bg">
+            {% if salon.total_reviews > 0 %}
+            {% with pct=dist %}
+            <div class="rating-bar-fill" style="width:{% widthratio dist|default_if_none:0 salon.total_reviews 100 %}%;"></div>
+            {% endwith %}
+            {% endif %}
+          </div>
+          <span class="small text-muted" style="width:20px;text-align:right;">{{ dist|default:0 }}</span>
+        </div>
+        {% endwith %}
+        {% endfor %}
+      </div>
+
+      <!-- Quick Book -->
+      <div class="card p-3 text-center">
+        <h6 class="fw-bold mb-2">Ready to Book?</h6>
+        <p class="text-muted small mb-3">Skip the wait. Book your slot in under 2 minutes.</p>
+        {% if user.is_authenticated %}
+        <a href="{% url 'book_appointment' salon.pk %}" class="btn btn-gold rounded-pill w-100">
+          <i class="bi bi-calendar-check me-2"></i>Book Now
+        </a>
+        {% else %}
+        <a href="{% url 'login' %}?next={% url 'book_appointment' salon.pk %}" class="btn btn-gold rounded-pill w-100">
+          <i class="bi bi-box-arrow-in-right me-2"></i>Login to Book
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+// Star rating selector
+const stars = document.querySelectorAll('.star-opt');
+const input = document.getElementById('review-rating-input');
+if (stars.length) {
+  let selected = 5;
+  stars.forEach(s => {
+    s.addEventListener('mouseover', function() {
+      const v = +this.dataset.val;
+      stars.forEach(x => x.style.color = +x.dataset.val <= v ? '#ffc107' : '#ddd');
+    });
+    s.addEventListener('mouseout', () => {
+      stars.forEach(x => x.style.color = +x.dataset.val <= selected ? '#ffc107' : '#ddd');
+    });
+    s.addEventListener('click', function() {
+      selected = +this.dataset.val;
+      if (input) input.value = selected;
+    });
+  });
+}
+</script>
+{% endblock %}

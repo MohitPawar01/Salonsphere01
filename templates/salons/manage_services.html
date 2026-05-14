@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Services — {{ salon.salon_name }}{% endblock %}
+{% block content %}
+<div class="page-hero">
+  <div class="container d-flex justify-content-between align-items-center">
+    <div><h1>Services & Pricing</h1><p class="text-white-50">{{ salon.salon_name }}</p></div>
+    <a href="{% url 'owner_dashboard' %}" class="btn btn-outline-light rounded-pill"><i class="bi bi-arrow-left me-1"></i>Dashboard</a>
+  </div>
+</div>
+<div class="container pb-5">
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="card p-3">
+        <h5 class="fw-bold mb-3">Add New Service</h5>
+        <form method="POST">
+          {% csrf_token %}
+          {% for field in form %}
+          <div class="mb-2">
+            <label class="form-label fw-semibold text-muted small">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<div class="text-danger small">{{ field.errors.as_text }}</div>{% endif %}
+          </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-gold w-100 rounded-pill mt-2">Add Service</button>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <h5 class="fw-bold mb-3">Current Services</h5>
+      {% if services %}
+      {% for svc in services %}
+      <div style="background:#fff;border-radius:12px;padding:.9rem 1.2rem;box-shadow:0 2px 10px rgba(0,0,0,.05);margin-bottom:.6rem;display:flex;align-items:center;justify-content:space-between;">
+        <div class="d-flex align-items-center gap-3">
+          <span style="font-size:1.3rem;">{{ svc.icon }}</span>
+          <div>
+            <div class="fw-semibold small">{{ svc.name }}</div>
+            <div class="text-muted" style="font-size:.75rem;">{{ svc.duration_minutes }}min · {{ svc.get_category_display }}</div>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="fw-bold" style="color:var(--accent);">${{ svc.price }}</span>
+          <form method="POST" action="{% url 'delete_service' svc.pk %}">{% csrf_token %}
+            <button class="btn btn-outline-danger btn-sm rounded-pill py-0 px-2" onclick="return confirm('Delete?')">✕</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+      {% else %}
+      <div class="text-center py-4 text-muted"><div style="font-size:3rem;">🗒️</div><p class="mt-2">No services yet. Add your first service!</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Login — SalonSphere{% endblock %}
+{% block extra_css %}
+<style>
+.auth-wrap{min-height:calc(100vh - 80px);display:flex;align-items:center;background:linear-gradient(135deg,#f5f0e8,#fafafa);padding:3rem 0;}
+.auth-card{background:#fff;border-radius:24px;padding:3rem;box-shadow:0 20px 60px rgba(0,0,0,.1);max-width:460px;width:100%;margin:0 auto;}
+.auth-icon{width:72px;height:72px;background:linear-gradient(135deg,var(--primary),#2d2d5e);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 1.5rem;}
+</style>
+{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+<div class="container">
+<div class="auth-card">
+  <div class="auth-icon">💈</div>
+  <h3 class="brand-font text-center mb-1">Welcome Back</h3>
+  <p class="text-muted text-center mb-4">Sign in to your SalonSphere account</p>
+  <form method="POST">
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="mb-3">
+      <label class="form-label fw-semibold text-muted small">{{ field.label }}</label>
+      {{ field }}
+      {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors.as_text }}</div>{% endif %}
+    </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-gold w-100 py-3 rounded-pill fw-bold mt-2">
+      <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+    </button>
+  </form>
+  <div class="text-center mt-4">
+    <p class="text-muted small">New customer? <a href="{% url 'register_customer' %}" style="color:var(--accent);font-weight:600;">Register here →</a></p>
+    <p class="text-muted small">Salon owner? <a href="{% url 'register_owner' %}" style="color:var(--accent);font-weight:600;">Owner signup →</a></p>
+  </div>
+</div>
+</div>
+</div>
+{% endblock %}

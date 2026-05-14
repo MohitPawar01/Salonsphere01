@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Register as Customer — SalonSphere{% endblock %}
+{% block extra_css %}
+<style>
+.auth-wrap{min-height:calc(100vh - 80px);display:flex;align-items:center;background:linear-gradient(135deg,#f5f0e8,#fafafa);padding:3rem 0;}
+.auth-card{background:#fff;border-radius:24px;padding:3rem;box-shadow:0 20px 60px rgba(0,0,0,.1);max-width:540px;width:100%;margin:0 auto;}
+.auth-icon{width:72px;height:72px;background:linear-gradient(135deg,var(--primary),#2d2d5e);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 1.5rem;}
+</style>
+{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+<div class="container">
+<div class="auth-card">
+  <div class="auth-icon">👤</div>
+  <h3 class="brand-font text-center mb-1">Create Customer Account</h3>
+  <p class="text-muted text-center mb-4">Join SalonSphere and book in seconds</p>
+  <form method="POST">
+    {% csrf_token %}
+    <div class="row g-3">
+      <div class="col-6">
+        <label class="form-label fw-semibold text-muted small">First Name</label>
+        {{ form.first_name }}
+        {% if form.first_name.errors %}<div class="text-danger small">{{ form.first_name.errors.as_text }}</div>{% endif %}
+      </div>
+      <div class="col-6">
+        <label class="form-label fw-semibold text-muted small">Last Name</label>
+        {{ form.last_name }}
+        {% if form.last_name.errors %}<div class="text-danger small">{{ form.last_name.errors.as_text }}</div>{% endif %}
+      </div>
+      <div class="col-12">
+        <label class="form-label fw-semibold text-muted small">Username</label>
+        {{ form.username }}
+        {% if form.username.errors %}<div class="text-danger small">{{ form.username.errors.as_text }}</div>{% endif %}
+      </div>
+      <div class="col-12">
+        <label class="form-label fw-semibold text-muted small">Email</label>
+        {{ form.email }}
+        {% if form.email.errors %}<div class="text-danger small">{{ form.email.errors.as_text }}</div>{% endif %}
+      </div>
+      <div class="col-6">
+        <label class="form-label fw-semibold text-muted small">Phone</label>
+        {{ form.phone }}
+      </div>
+      <div class="col-6">
+        <label class="form-label fw-semibold text-muted small">City</label>
+        {{ form.city }}
+      </div>
+      <div class="col-6">
+        <label class="form-label fw-semibold text-muted small">Password</label>
+        {{ form.password1 }}
+        {% if form.password1.errors %}<div class="text-danger small">{{ form.password1.errors.as_text }}</div>{% endif %}
+      </div>
+      <div class="col-6">
+        <label class="form-label fw-semibold text-muted small">Confirm Password</label>
+        {{ form.password2 }}
+        {% if form.password2.errors %}<div class="text-danger small">{{ form.password2.errors.as_text }}</div>{% endif %}
+      </div>
+    </div>
+    {% if form.non_field_errors %}<div class="alert alert-danger mt-3 small py-2">{{ form.non_field_errors }}</div>{% endif %}
+    <button type="submit" class="btn btn-gold w-100 py-3 rounded-pill fw-bold mt-4">
+      <i class="bi bi-person-check me-2"></i>Create Account
+    </button>
+  </form>
+  <div class="text-center mt-3">
+    <p class="text-muted small">Already have an account? <a href="{% url 'login' %}" style="color:var(--accent);font-weight:600;">Sign in →</a></p>
+    <p class="text-muted small">Own a salon? <a href="{% url 'register_owner' %}" style="color:var(--accent);font-weight:600;">Owner account →</a></p>
+  </div>
+</div>
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% block title %}SalonSphere — Find & Book Top Salons{% endblock %}
+{% block extra_css %}
+<style>
+.hero{background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);min-height:88vh;display:flex;align-items:center;position:relative;overflow:hidden;}
+.hero::after{content:'💈';position:absolute;right:3%;bottom:5%;font-size:20rem;opacity:.04;}
+.hero-title{font-family:'Playfair Display',serif;font-size:3.8rem;line-height:1.15;color:#fff;}
+.hero-title .gold{color:var(--accent);}
+.hero-search{background:rgba(255,255,255,.07);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:1.5rem;}
+.stat-box{background:rgba(255,255,255,.08);border:1px solid rgba(201,169,110,.2);border-radius:12px;padding:1rem;text-align:center;}
+.stat-num{font-family:'Playfair Display',serif;font-size:2rem;color:var(--accent);font-weight:700;}
+.city-chip{display:inline-block;background:#fff;border:1px solid #e9ecef;border-radius:25px;padding:.4rem 1rem;font-size:.85rem;text-decoration:none;color:#333;transition:all .2s;}
+.city-chip:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px);}
+.salon-card-img{height:200px;width:100%;object-fit:cover;}
+.salon-placeholder-home{height:200px;background:linear-gradient(135deg,var(--primary),#2d2d5e);display:flex;align-items:center;justify-content:center;font-size:3.5rem;}
+.how-step{text-align:center;padding:1.5rem;}
+.step-circle{width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.3rem;margin:0 auto 1rem;font-family:'Playfair Display',serif;}
+</style>
+{% endblock %}
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <div class="hero-search mb-4">
+          <form action="{% url 'salon_list' %}" method="get" class="d-flex gap-2">
+            <input name="q" type="text" class="form-control form-control-lg border-0 bg-transparent text-white"
+                   placeholder="Search salon name or city..." style="outline:none;box-shadow:none;">
+            <button class="btn btn-gold btn-lg rounded-pill px-4 flex-shrink-0">
+              <i class="bi bi-search me-1"></i>Find
+            </button>
+          </form>
+        </div>
+        <h1 class="hero-title mb-3">
+          Discover &<br><span class="gold">Book Top Salons</span><br>Near You
+        </h1>
+        <p style="color:rgba(255,255,255,.75);font-size:1.1rem;max-width:480px;" class="mb-4">
+          Browse verified salons, pick your barber, and book an appointment in minutes. No waiting, no hassle.
+        </p>
+        <div class="d-flex flex-wrap gap-3 mb-5">
+          <a href="{% url 'salon_list' %}" class="btn btn-gold btn-lg rounded-pill px-4">
+            <i class="bi bi-shop me-2"></i>Explore Salons
+          </a>
+          <a href="{% url 'register_owner' %}" class="btn btn-outline-light btn-lg rounded-pill px-4">
+            <i class="bi bi-plus-circle me-2"></i>List Your Salon
+          </a>
+        </div>
+        <div class="row g-3" style="max-width:420px;">
+          <div class="col-4"><div class="stat-box"><div class="stat-num">{{ total_salons }}+</div><div style="color:rgba(255,255,255,.6);font-size:.8rem;">Salons</div></div></div>
+          <div class="col-4"><div class="stat-box"><div class="stat-num">{{ total_barbers }}+</div><div style="color:rgba(255,255,255,.6);font-size:.8rem;">Barbers</div></div></div>
+          <div class="col-4"><div class="stat-box"><div class="stat-num">{{ total_bookings }}+</div><div style="color:rgba(255,255,255,.6);font-size:.8rem;">Bookings</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TOP CITIES -->
+{% if top_cities %}
+<section class="py-4" style="background:#fff;border-bottom:1px solid #f0f0f0;">
+  <div class="container">
+    <div class="d-flex align-items-center gap-3 flex-wrap">
+      <span class="text-muted small fw-semibold">Popular Cities:</span>
+      {% for c in top_cities %}
+      <a href="{% url 'salon_list' %}?city={{ c.city }}" class="city-chip">
+        📍 {{ c.city }} <span class="badge bg-light text-dark ms-1" style="font-size:.7rem;">{{ c.count }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- HOW IT WORKS -->
+<section class="py-5 mt-2">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="section-title">How It <span>Works</span></h2>
+      <div class="divider mx-auto"></div>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-3"><div class="how-step"><div class="step-circle">1</div><h6 class="fw-bold">Find a Salon</h6><p class="text-muted small">Search by city, name, or browse all salons on the platform.</p></div></div>
+      <div class="col-md-3"><div class="how-step"><div class="step-circle">2</div><h6 class="fw-bold">Choose a Barber</h6><p class="text-muted small">Browse barber profiles, specializations, and ratings.</p></div></div>
+      <div class="col-md-3"><div class="how-step"><div class="step-circle">3</div><h6 class="fw-bold">Pick a Time Slot</h6><p class="text-muted small">Select your date and available time slot. No conflicts.</p></div></div>
+      <div class="col-md-3"><div class="how-step"><div class="step-circle">4</div><h6 class="fw-bold">Walk In & Relax</h6><p class="text-muted small">Arrive on time and enjoy a seamless experience.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED SALONS -->
+{% if featured_salons %}
+<section class="py-5 bg-light">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="section-title">Featured <span>Salons</span></h2>
+      <div class="divider mx-auto"></div>
+      <p class="text-muted mt-2">Hand-picked top-rated salons on our platform</p>
+    </div>
+    <div class="row g-4">
+      {% for salon in featured_salons %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+          {% if salon.salon_image %}
+          <img src="{{ salon.salon_image.url }}" class="salon-card-img" alt="{{ salon.salon_name }}">
+          {% else %}
+          <div class="salon-placeholder-home rounded-top">💈</div>
+          {% endif %}
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <h6 class="fw-bold mb-0">{{ salon.salon_name }}</h6>
+              <span class="badge bg-warning text-dark rounded-pill">⭐ {{ salon.rating }}</span>
+            </div>
+            <p class="text-muted small mb-1"><i class="bi bi-geo-alt me-1" style="color:var(--accent);"></i>{{ salon.city }}</p>
+            <p class="text-muted small mb-3">{{ salon.description|truncatewords:15 }}</p>
+            <div class="d-flex gap-2">
+              <a href="{% url 'salon_detail' salon.pk %}" class="btn btn-gold btn-sm flex-fill rounded-pill">View Salon</a>
+              {% if user.is_authenticated %}
+              <a href="{% url 'book_appointment' salon.pk %}" class="btn btn-outline-gold btn-sm flex-fill rounded-pill">Book Now</a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-4">
+      <a href="{% url 'salon_list' %}" class="btn btn-outline-gold rounded-pill px-5">
+        View All Salons <i class="bi bi-arrow-right ms-2"></i>
+      </a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- CTA BANNER -->
+<section class="py-5" style="background:linear-gradient(135deg,var(--primary),#2d2d5e);">
+  <div class="container text-center py-2">
+    <h2 class="brand-font text-white mb-3">Own a Salon? Join SalonSphere.</h2>
+    <p style="color:rgba(255,255,255,.7);" class="mb-4">List your salon for free and reach thousands of customers looking for their next haircut.</p>
+    <a href="{% url 'register_owner' %}" class="btn btn-gold btn-lg rounded-pill px-5">
+      <i class="bi bi-shop me-2"></i>Register Your Salon
+    </a>
+  </div>
+</section>
+
+<!-- HAIRSTYLE CTA -->
+<section class="py-5">
+  <div class="container text-center">
+    <h2 class="section-title mb-3">Not Sure What <span>Style</span> to Get?</h2>
+    <p class="text-muted mb-4">Use our face-shape guide to discover hairstyles perfectly matched to your features.</p>
+    <a href="{% url 'hairstyles' %}" class="btn btn-gold rounded-pill px-5">
+      <i class="bi bi-magic me-2"></i>Find My Perfect Hairstyle
+    </a>
+  </div>
+</section>
+
+{% endblock %}

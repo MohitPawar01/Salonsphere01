@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% block title %}Hairstyle Guide — SalonSphere{% endblock %}
+{% block extra_css %}
+<style>
+.shape-tab{display:flex;flex-direction:column;align-items:center;padding:1rem 1.5rem;background:#fff;border:2px solid #e9ecef;border-radius:16px;cursor:pointer;text-decoration:none;color:inherit;transition:all .3s;min-width:120px;}
+.shape-tab:hover,.shape-tab.active{border-color:var(--accent);background:rgba(201,169,110,.06);transform:translateY(-4px);box-shadow:0 8px 24px rgba(201,169,110,.2);color:var(--primary);}
+.shape-tab .icon{font-size:2.5rem;margin-bottom:.4rem;}
+.shape-tab.active .label{color:var(--accent);font-weight:700;}
+.face-info{background:linear-gradient(135deg,var(--primary),#2d2d5e);border-radius:20px;padding:1.8rem;color:#fff;margin-bottom:2rem;}
+.tip-box{background:rgba(255,255,255,.1);border-radius:10px;padding:.7rem 1rem;margin-top:.8rem;font-size:.88rem;}
+.style-card{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.07);transition:all .3s;height:100%;}
+.style-card:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(0,0,0,.12);}
+.style-card .img-wrap{height:260px;overflow:hidden;position:relative;}
+.style-card .img-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .4s;}
+.style-card:hover .img-wrap img{transform:scale(1.06);}
+.overlay{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.7));padding:1rem;color:#fff;}
+.tag{display:inline-block;background:rgba(201,169,110,.12);color:var(--accent);border:1px solid rgba(201,169,110,.3);border-radius:12px;padding:.1rem .5rem;font-size:.7rem;font-weight:600;margin:.1rem;}
+.barber-tip{background:rgba(201,169,110,.08);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:.5rem .7rem;font-size:.78rem;margin-top:.7rem;}
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-hero">
+  <div class="container text-center">
+    <h1><i class="bi bi-magic me-2"></i>Hairstyle Guide</h1>
+    <p class="text-white-50">Find the perfect style for your face shape — with real photos</p>
+  </div>
+</div>
+<div class="container py-4 pb-5">
+
+  <!-- SHAPE SELECTOR -->
+  <div class="text-center mb-3"><h5 class="text-muted fw-normal">Select your face shape</h5></div>
+  <div class="d-flex justify-content-center flex-wrap gap-3 mb-4">
+    {% for key, label, icon in face_shapes %}
+    <a href="?face_shape={{ key }}" class="shape-tab {% if selected == key %}active{% endif %}">
+      <span class="icon">{{ icon }}</span>
+      <span class="label small fw-semibold">{{ label }}</span>
+    </a>
+    {% endfor %}
+  </div>
+
+  <!-- HOW TO KNOW -->
+  <div class="text-center mb-5">
+    <button class="btn btn-outline-secondary btn-sm rounded-pill" type="button" data-bs-toggle="collapse" data-bs-target="#howToKnow">
+      <i class="bi bi-question-circle me-1"></i>How do I know my face shape?
+    </button>
+    <div class="collapse mt-3" id="howToKnow">
+      <div class="card p-3 mx-auto text-start" style="max-width:580px;">
+        <div class="row g-2 text-center">
+          <div class="col"><div style="font-size:1.8rem;">🥚</div><div class="small fw-semibold">Oval</div><div class="text-muted" style="font-size:.7rem;">Forehead slightly wider than jaw, balanced length</div></div>
+          <div class="col"><div style="font-size:1.8rem;">⭕</div><div class="small fw-semibold">Round</div><div class="text-muted" style="font-size:.7rem;">Width ≈ length, soft jaw, full cheeks</div></div>
+          <div class="col"><div style="font-size:1.8rem;">🟦</div><div class="small fw-semibold">Square</div><div class="text-muted" style="font-size:.7rem;">Strong jaw, forehead ≈ jaw width</div></div>
+          <div class="col"><div style="font-size:1.8rem;">❤️</div><div class="small fw-semibold">Heart</div><div class="text-muted" style="font-size:.7rem;">Wide forehead, narrow pointed chin</div></div>
+          <div class="col"><div style="font-size:1.8rem;">💎</div><div class="small fw-semibold">Diamond</div><div class="text-muted" style="font-size:.7rem;">Narrow forehead & jaw, wide cheekbones</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FACE INFO CARD -->
+  <div class="face-info">
+    <div class="row align-items-center">
+      <div class="col-auto" style="font-size:3.5rem;">{{ current.icon }}</div>
+      <div class="col">
+        <h4 class="brand-font mb-1">{{ current.label }} Face Shape</h4>
+        <p style="color:rgba(255,255,255,.8);" class="mb-0">{{ current.description }}</p>
+        <div class="tip-box"><i class="bi bi-lightbulb me-2" style="color:var(--accent);"></i><strong style="color:var(--accent);">Pro Tip:</strong> <span style="color:rgba(255,255,255,.9);">{{ current.tip }}</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STYLES -->
+  <h5 class="fw-bold mb-4"><i class="bi bi-stars me-2" style="color:var(--accent);"></i>{{ current.styles|length }} Recommended Styles</h5>
+  <div class="row g-4">
+    {% for s in current.styles %}
+    <div class="col-md-6 col-lg-3">
+      <div class="style-card">
+        <div class="img-wrap">
+          <img src="{{ s.img }}" alt="{{ s.name }}"
+               onerror="this.src='https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=400&h=260&fit=crop&crop=face'">
+          <div class="overlay"><div class="fw-bold">{{ s.name }}</div></div>
+        </div>
+        <div class="p-3">
+          <p class="text-muted small mb-2">{{ s.desc }}</p>
+          <div class="mb-2">{% for t in s.tags %}<span class="tag">#{{ t }}</span>{% endfor %}</div>
+          <div class="barber-tip"><i class="bi bi-scissors me-1" style="color:var(--accent);"></i><strong>Tip:</strong> {{ s.barber_tip }}</div>
+          <a href="{% url 'salon_list' %}" class="btn btn-gold btn-sm w-100 rounded-pill mt-3">
+            <i class="bi bi-shop me-1"></i>Find a Salon
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+
+    <!-- DB styles -->
+    {% for s in db_styles %}
+    <div class="col-md-6 col-lg-3">
+      <div class="style-card">
+        <div class="img-wrap">
+          {% if s.get_image %}<img src="{{ s.get_image }}" alt="{{ s.hairstyle_name }}">
+          {% else %}<div style="height:260px;background:linear-gradient(135deg,#f0e6d3,#e8d5b0);display:flex;align-items:center;justify-content:center;font-size:4rem;">✂️</div>{% endif %}
+          <div class="overlay"><div class="fw-bold">{{ s.hairstyle_name }}</div></div>
+        </div>
+        <div class="p-3">
+          <p class="text-muted small mb-3">{{ s.description }}</p>
+          <a href="{% url 'salon_list' %}" class="btn btn-gold btn-sm w-100 rounded-pill">Find a Salon</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- BROWSE OTHER SHAPES -->
+  <div class="mt-5">
+    <h5 class="fw-bold text-center mb-4">Explore Other Face Shapes</h5>
+    <div class="row g-3">
+      {% for key, data in all_data.items %}
+      {% if key != selected %}
+      <div class="col-6 col-md-3">
+        <div class="card p-3 text-center">
+          <div style="font-size:2rem;">{{ data.icon }}</div>
+          <h6 class="fw-bold mt-2 mb-1">{{ data.label }}</h6>
+          <p class="text-muted small mb-2">{{ data.description|truncatewords:8 }}</p>
+          <a href="?face_shape={{ key }}" class="btn btn-outline-gold btn-sm rounded-pill">View Styles</a>
+        </div>
+      </div>
+      {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
